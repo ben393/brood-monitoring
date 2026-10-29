@@ -1,0 +1,195 @@
+---
+title: "Import: Excel template"
+---
+
+This script loops through excel spreadsheets saved to a directory, using the standard datasheet template, then combines them into a single `csv` file.
+
+::: {.callout-note collapse="true"}
+## Expand package loading
+
+```{r}
+#| label: setup
+library(tidyverse)   # Easier data manipulation
+library(readxl)      # Import Excel directly
+library(janitor)
+library(snakecase)
+
+```
+:::
+
+## Import data
+
+```{r}
+v.files <- list.files(
+  path = "data/excel", # Path to your directory
+  pattern = "\\.xlsx$|\\.xls$", # Matches both .xlsx and .xls extensions
+  full.names = TRUE # Returns the full file path (essential for reading files later)
+)
+
+# Need an empty dataframe/tibble to hold imported data.
+data <- tibble()
+
+for (f in v.files) {
+  cat(paste("Reading", f, "..."))
+
+  # 1. Participant info in the current spreadsheet
+  df.participantInfo <- read_excel(
+    f,
+    sheet = "DataEntry",
+    range = "A2:B4",
+    col_names = c("headers", "values")
+  ) %>%
+    # Convert from long to wide format
+    pivot_wider(names_from = headers, values_from = values) %>%
+
+    # Make valid column names for R
+    rename_with(\(x) to_upper_camel_case(x, sep_out = ".")) %>%
+
+    # Convert date column from Excel to R format
+    mutate(Inspection.Date = excel_numeric_to_date(as.numeric(Inspection.Date)))
+
+  # Throw error if the Monitoring.Week column does not exist
+  if (!("Monitoring.Week" %in% colnames(df.participantInfo))) {
+    stop(paste(
+      "Error: the datasheet for",
+      df.participantInfo$Collaborator.Name,
+      "on",
+      df.participantInfo$Inspection.Date,
+      "is missing the Monitoring.Week column. Check that they used the correct datasheet template."
+    ))
+  }
+
+  # 2. Colony Info -------------------------------------------------------------------
+  df.colonyInfo <- read_excel(
+    f,
+    sheet = "DataEntry",
+    range = "A8:N18"
+  ) %>%
+
+    # Convert box size string value to columns that will support other calculations:
+    separate_wider_delim(
+      cols = c(Box1, Box2, Box3),
+      delim = " Frame ",
+      names_sep = "."
+    ) %>%
+    rename_with(~ sub(".1$", ".FrCount", .x)) %>%
+    rename_with(~ sub(".2$", ".Depth", .x)) %>%
+
+    # Average bottom & top view of number of frames covered with adult bees
+    mutate(
+      Pop.Box1 = rowMeans(select(., Box1.Top, Box1.Bot), na.rm = T),
+      Pop.Box2 = rowMeans(select(., Box2.Top, Box2.Bot), na.rm = T),
+      Pop.Box3 = rowMeans(select(., Box3.Top, Box3.Bot), na.rm = T),
+      across(starts_with("Pop"), ~ ifelse(is.nan(.x), NA, .x))
+    ) %>%
+    select(-ends_with(".Top"), -ends_with(".Bot"))
+
+  # 3. Brood data --------------------------------------------------------------------
+  df.broodData <- read_excel(
+    f,
+    sheet = "BroodEntry",
+    range = "A2:E660",
+    col_types = c("numeric", rep("text", 2), rep("numeric", 2))
+  ) %>%
+
+    # Turn off warning messages from expected text being in a numeric column and
+    # being converted to NAs
+    suppressWarnings() %>%
+
+    # Remove rows that contain heading text and are now NAs
+    filter_out(is.na(Frame)) %>%
+
+    # Define numeric midpoint values for each text bin the user selected.
+    # I typed these below to match Stephanie's workflow exactly.
+    # fmt: skip
+    left_join(
+      data.frame(
+        CappedBrood = c("0", "1-5", "6-10", "11-15", "16-20", "21-25", "26-50", "51-75", "76-100"),
+        BroodConvert = c(0,   2.5,   7.5,    12.5,    17.5,    22.5,    37.5,    62.5,    87.5)
+      ),
+      join_by(CappedBrood)
+    ) %>%
+
+    group_by(Colony.Tag, Box) %>%
+    summarize(
+      BroodAreaUnadj = sum(BroodConvert, na.rm = T) / 200,
+      .groups = "drop_last"
+    ) %>%
+
+    # Join box sizes
+    left_join(
+      df.colonyInfo %>%
+        select(Colony.ID, ends_with("Depth")) %>%
+        pivot_longer(
+          cols = starts_with("Box"),
+          names_to = "Box",
+          names_pattern = "Box([0-9]+)\\.Depth",
+          names_transform = list(Box = as.numeric),
+          values_to = "Depth"
+        ),
+      join_by(Colony.Tag == Colony.ID, Box)
+    ) %>%
+
+    # Adjust Brood Area data relative to frame size.
+    mutate(
+      # Frame area proportions are pulled from the COLOSS Beebook, "Standard methods
+      # for estimating strength parameters of Apis mellifera colonies", Table 2.
+      BroodAreaAdj = case_when(
+        Depth == "Deep" ~ BroodAreaUnadj,
+        Depth == "Medium" ~ BroodAreaUnadj * 0.64, # (565 / 880) rounded,
+        Depth == "Shallow" ~ BroodAreaUnadj * 0.52, # (461 / 880) rounded,
+        # In case participant did not specify a box size, we'll assume it's a deep.
+        # It might be worth looking this up in a colony database later.
+        .default = BroodAreaUnadj,
+      )
+    ) %>%
+
+    # Now that we have the frame depth-adjusted brood areas for each box, sum them
+    # within each colony.
+    summarise(BroodArea = sum(BroodAreaAdj))
+
+  # Create a single dataframe --------------------------------------------------------
+  df.thisData <- df.participantInfo %>%
+    bind_cols(df.colonyInfo) %>%
+    left_join(df.broodData, join_by(Colony.ID == Colony.Tag)) %>%
+    # Convert all text columns to lowercase. This will standardize values if
+    # entered in different cases.
+    mutate(across(where(is.character), tolower)) %>%
+
+    mutate(Season = "26/27") %>%
+    select(
+      Season,
+      Collaborator = Collaborator.Name,
+      Inspection.Date,
+      Monitoring.Week,
+      Colony.ID,
+      Status,
+      starts_with("Pop"),
+      BroodArea,
+      starts_with("Box"),
+      InputSinceLast.Miticide = Miticide,
+      InputSinceLast.Sugar = Sugar,
+      InputSinceLast.Protein = Protein
+    ) %>%
+
+    # Remove rows where ALL of the following are NA
+    # I assume this colony doesn't exist.
+    filter(
+      !if_all(
+        c(Status, starts_with("Pop"), starts_with("Box"), starts_with("Input")),
+        is.na
+      )
+    ) %>%
+
+    # Round BroodArea to a maximum of 2 decimals
+    # Convert these to text before saving as CSV to ensure consistent export.
+    mutate(BroodArea = format(round(BroodArea, 2), nsmall = 2))
+
+  # Update data with new data
+  data <- bind_rows(data, df.thisData)
+
+  cat("Done\n")
+}
+
+write_csv(data, "data/BroodMonitoringData-2627.csv")
+```

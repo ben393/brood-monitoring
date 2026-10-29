@@ -1,0 +1,67 @@
+Season,Collaborator,Inspection.Date,Monitoring.Week,Colony.ID,Status,Pop.Box1,Pop.Box2,Pop.Box3,BroodArea,Box1.FrCount,Box1.Depth,Box2.FrCount,Box2.Depth,Box3.FrCount,Box3.Depth,InputSinceLast.Miticide,InputSinceLast.Sugar,InputSinceLast.Protein
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,1,alive,3.75,6,NA,1.46,10,medium,10,medium,NA,NA,no,no,no
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,2,alive,5.5,3.5,NA,1.09,10,medium,10,medium,NA,NA,no,no,no
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,3,alive,6.25,1.5,NA,1.00,10,deep,10,medium,NA,NA,no,no,no
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,4,alive,2.75,3.25,3,0.54,10,medium,10,medium,10,medium,no,no,no
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,5,alive,2.5,5,2.25,1.10,10,medium,10,medium,10,medium,no,no,no
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,6,alive,5.25,5,2.5,1.38,10,deep,10,medium,10,medium,no,no,no
+26/27,aces - allyson shabel,2026-10-22,week 1 - oct. 21,7,alive,4,2.25,NA,0.99,10,medium,10,medium,NA,NA,no,no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,1,alive,6.5,6,NA,2.06,10,deep,8,deep,NA,NA,apivar (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,2,alive,6,5,NA,1.67,10,deep,8,deep,NA,NA,apivar (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,3,alive,3.5,4,NA,2.56,10,deep,8,deep,NA,NA,apivar 2.0 (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,4,alive,7,7,NA,2.81,10,deep,8,deep,NA,NA,apivar (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,5,alive,2.5,4,NA,1.05,10,deep,8,deep,NA,NA,apivar 2.0 (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,6,alive,3.5,3,NA,1.06,10,deep,8,deep,NA,NA,apivar 2.0 (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,7,alive,5,6,NA,1.15,10,deep,8,deep,NA,NA,apivar (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,8,alive,5,7,NA,2.69,10,deep,8,deep,NA,NA,apivar (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,9,alive,6,3.5,NA,1.15,10,deep,8,deep,NA,NA,apivar 2.0 (amitraz),no,no
+26/27,auburn university,2026-10-21,week 1 - oct. 21,10,alive,6.5,5,NA,2.11,8,deep,10,deep,NA,NA,apivar 2.0 (amitraz),no,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,1,alive,5,7.75,NA,0.00,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,2,alive,5,2.5,NA,0.06,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,3,alive,4.5,5,NA,0.90,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,4,alive,5,3.75,NA,0.00,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,5,alive,5.75,3.25,NA,0.00,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,6,alive,4.75,7,NA,0.17,NA,NA,NA,NA,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,7,alive,3.5,4.5,NA,0.00,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,8,alive,4.75,5,NA,0.10,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,9,alive,4.5,7,NA,0.09,10,deep,10,medium,NA,NA,no,yes,no
+26/27,jody johnson,2026-10-10,week 1 - oct. 21,10,alive,5.75,6.5,NA,0.14,10,deep,10,medium,NA,NA,no,yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,1,alive,4.5,3,NA,0.96,10,deep,10,deep,NA,NA,varroxsan (oxalic acid),no,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,2,alive,0,3.5,NA,0.65,10,deep,10,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,3,alive,1,2.5,NA,0.88,10,deep,10,medium,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,4,alive,3.5,5.5,NA,1.13,10,deep,10,medium,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,5,alive,0,3.5,NA,1.02,10,deep,10,medium,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,6,alive,2,2.5,NA,0.95,10,deep,10,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,7,alive,4,5,NA,1.16,10,deep,10,medium,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,8,alive,1.5,4,NA,1.25,10,deep,10,medium,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,9,alive,3.5,1,NA,1.25,10,deep,10,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,mississippi state university/usda-ars stoneville,2026-10-21,week 1 - oct. 21,10,alive,1.5,2,NA,0.52,10,deep,10,medium,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,1,alive,8.25,5,NA,0.35,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,2,alive,2.25,2.25,NA,1.31,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,3,alive,1,1.75,NA,1.40,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,4,alive,6.5,2.75,NA,1.65,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,5,alive,7.25,4,NA,1.20,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,6,alive,7,5,NA,0.24,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,7,alive,5,4.25,NA,0.75,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,8,alive,5.75,4.75,NA,1.55,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,oregon state university,2026-10-16,week 1 - oct. 21,9,alive,8,5,NA,2.20,10,deep,10,deep,NA,NA,NA,NA,NA
+26/27,purdue university,2026-10-22,week 1 - oct. 21,1,alive,5.75,6.5,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,2,alive,5,6.25,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,3,alive,NA,NA,NA,0.55,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,4,alive,NA,NA,NA,0.15,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,5,alive,4.25,6.5,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,6,alive,5,6,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,7,alive,8,8.5,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,8,alive,8,8.5,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,9,alive,6.5,8,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,purdue university,2026-10-22,week 1 - oct. 21,10,alive,6.25,8.5,NA,0.00,10,deep,10,deep,NA,NA,no,yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,1,alive,8,2.5,NA,1.43,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,2,alive,8,2.75,NA,1.32,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,3,alive,8,3.5,NA,2.04,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,4,alive,7.5,3.75,NA,2.01,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,5,alive,7,2.75,NA,1.51,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,6,alive,7,4.5,NA,1.49,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,7,alive,7,3.5,NA,1.26,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,8,alive,8,2.5,NA,1.90,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,9,alive,7,1.75,NA,1.62,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no
+26/27,university of georgia,2026-10-20,week 1 - oct. 21,10,alive,6.5,2,NA,1.44,8,deep,8,deep,NA,NA,varroxsan (oxalic acid),yes,no

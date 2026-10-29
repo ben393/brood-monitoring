@@ -1,0 +1,17 @@
+---
+title: brood-monitoring
+authors:
+  - name: Norah Jones
+    affiliation: The University
+    roles: writing
+    corresponding: true
+bibliography: references.bib
+---
+
+## Section
+
+This is a simple placeholder for the manuscript's main document.
+
+```{r}
+1 + 1
+```
