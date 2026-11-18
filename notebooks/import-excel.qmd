@@ -26,6 +26,9 @@ v.files <- list.files(
   full.names = TRUE # Returns the full file path (essential for reading files later)
 )
 
+# Remove any open excel lock files
+v.files <- v.files[!grepl("^~\\$", basename(v.files))]
+
 # Need an empty dataframe/tibble to hold imported data.
 data <- tibble()
 
@@ -65,7 +68,7 @@ for (f in v.files) {
     sheet = "DataEntry",
     range = "A8:N18"
   ) %>%
-
+    
     # Convert box size string value to columns that will support other calculations:
     separate_wider_delim(
       cols = c(Box1, Box2, Box3),
@@ -98,7 +101,9 @@ for (f in v.files) {
 
     # Remove rows that contain heading text and are now NAs
     filter_out(is.na(Frame)) %>%
-
+    
+    rename(CapBrood = CappedBrood) %>% 
+    
     # Define numeric midpoint values for each text bin the user selected.
     # I typed these below to match Stephanie's workflow exactly.
     # fmt: skip
@@ -199,6 +204,7 @@ Convert the data to a wide format for GIS mapping:
 ```{r}
 data.forGIS <- data %>%
   select(Collaborator, Monitoring.Week, Colony.ID, BroodArea) %>%
+  group_by(Monitoring.Week) %>% 
   pivot_wider(
     names_from = Colony.ID,
     values_from = BroodArea,
