@@ -69,14 +69,15 @@ for (f in v.files) {
     range = "A8:N18"
   ) %>%
     
-    # Convert box size string value to columns that will support other calculations:
-    separate_wider_delim(
+    # Ensure Box columns are character (in case an entire column is blank/logical NA)
+    # and always extract both FrCount and Depth columns even if all values are NA
+    mutate(across(c(Box1, Box2, Box3), as.character)) %>%
+    separate_wider_regex(
       cols = c(Box1, Box2, Box3),
-      delim = " Frame ",
-      names_sep = "."
+      patterns = c(FrCount = ".*", " Frame ", Depth = ".*"),
+      names_sep = ".",
+      too_few = "align_start"
     ) %>%
-    rename_with(~ sub(".1$", ".FrCount", .x)) %>%
-    rename_with(~ sub(".2$", ".Depth", .x)) %>%
 
     # Average bottom & top view of number of frames covered with adult bees
     mutate(
@@ -215,7 +216,10 @@ data.forGIS <- data %>%
   mutate(
     across(starts_with("BroodArea"), ~as.numeric(.x)),
     SumOfBrood = rowSums(across(starts_with("BroodArea")), na.rm = T),
-    AvgOfBrood = rowMeans(across(starts_with("BroodArea")), na.rm = T)
+    AvgOfBrood = rowMeans(across(starts_with("BroodArea")), na.rm = T),
+    
+    # Truncate Round numbers to 2 digits in export
+    across(c(SumOfBrood, AvgOfBrood), ~format(round(.x, 2), nsmall = 2))
     )
 
 write_excel_csv(data.forGIS, "data/BroodMonitoringData-forMaps-2627.csv")
