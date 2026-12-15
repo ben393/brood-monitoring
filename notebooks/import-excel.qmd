@@ -4,6 +4,8 @@ title: "Import: Excel template"
 
 This script loops through excel spreadsheets saved to a directory, using the standard datasheet template, then combines them into a single `csv` file.
 
+To save time, it imports only the files for the current monitoring week (set `current.week` below) and merges them into the existing master `csv`, leaving previous weeks untouched. Excel files must be named `WeekX_Collaborator_Brood.xlsx`. Set `current.week <- NULL` to import every file and rebuild the master `csv` from scratch.
+
 ::: {.callout-note collapse="true"}
 ## Expand package loading
 
@@ -20,6 +22,20 @@ library(snakecase)
 ## Import data
 
 ```{r}
+# SETTINGS -------------------------------------------------------------------------
+# Monitoring week to import (number only, e.g. 1 for files named Week1_*).
+# Use NULL to import ALL weeks and rebuild the master csv from scratch.
+current.week <- 4
+
+master.file <- "data/BroodMonitoringData-2627.csv"
+backup.dir <- "data/backup"
+
+# Helper: TRUE if a value is missing, empty, or only whitespace
+is.blank <- function(x) {
+  is.null(x) || length(x) == 0 || is.na(x[1]) || !nzchar(trimws(as.character(x[1])))
+}
+
+# SELECT FILES ---------------------------------------------------------------------
 v.files <- list.files(
   path = "data/excel", # Path to your directory
   pattern = "\\.xlsx$|\\.xls$", # Matches both .xlsx and .xls extensions
@@ -29,8 +45,36 @@ v.files <- list.files(
 # Remove any open excel lock files
 v.files <- v.files[!grepl("^~\\$", basename(v.files))]
 
+# Keep only files for the current monitoring week, based on the file name
+# (WeekX_Collaborator_Brood.xlsx). The trailing underscore prevents Week1 from
+# matching Week10. Unselected files are never opened, which saves a lot of time.
+if (!is.null(current.week)) {
+  v.allFiles <- v.files
+  v.files <- v.files[grepl(
+    paste0("^Week", current.week, "_"),
+    basename(v.files),
+    ignore.case = TRUE
+  )]
+
+  if (length(v.files) == 0) {
+    v.weeksFound <- str_match(basename(v.allFiles), "(?i)^Week([0-9]+)_")[, 2] %>%
+      as.numeric() %>%
+      unique() %>%
+      sort()
+    stop(paste0(
+      "No Excel files found for Week ", current.week, ". Weeks found in data/excel: ",
+      paste(v.weeksFound, collapse = ", ")
+    ))
+  }
+}
+
+cat("Importing", length(v.files), "file(s)\n")
+
 # Need an empty dataframe/tibble to hold imported data.
 data <- tibble()
+
+# Files with a blank inspection date, reported again after the loop
+v.missingDate <- character()
 
 for (f in v.files) {
   cat(paste("Reading", f, "..."))
@@ -48,18 +92,60 @@ for (f in v.files) {
     # Make valid column names for R
     rename_with(\(x) to_upper_camel_case(x, sep_out = ".")) %>%
 
-    # Convert date column from Excel to R format
-    mutate(Inspection.Date = excel_numeric_to_date(as.numeric(Inspection.Date)))
+    # Convert date column from Excel to R format. A date typed as text becomes NA
+    # here and is reported by the blank-date warning below.
+    mutate(
+      Inspection.Date = excel_numeric_to_date(suppressWarnings(as.numeric(Inspection.Date)))
+    )
 
   # Throw error if the Monitoring.Week column does not exist
   if (!("Monitoring.Week" %in% colnames(df.participantInfo))) {
     stop(paste(
-      "Error: the datasheet for",
-      df.participantInfo$Collaborator.Name,
-      "on",
-      df.participantInfo$Inspection.Date,
+      "Error: the datasheet", basename(f),
       "is missing the Monitoring.Week column. Check that they used the correct datasheet template."
     ))
+  }
+
+  # Throw error if Collaborator.Name or Monitoring.Week is blank
+  v.requiredFields <- c("Collaborator.Name", "Monitoring.Week")
+  v.blankRequired <- v.requiredFields[
+    map_lgl(v.requiredFields, \(col) is.blank(df.participantInfo[[col]]))
+  ]
+  if (length(v.blankRequired) > 0) {
+    stop(paste0(
+      "Blank participant info in '", basename(f), "': ",
+      paste(v.blankRequired, collapse = ", "),
+      ". Fix the datasheet and re-run."
+    ))
+  }
+
+  # Throw error if the week number in the datasheet cannot be read, or does not
+  # match the week number in the file name (likely a misfiled datasheet).
+  n.sheetWeek <- as.numeric(
+    str_match(tolower(df.participantInfo$Monitoring.Week), "week\\s*([0-9]+)")[, 2]
+  )
+  n.fileWeek <- as.numeric(str_match(basename(f), "(?i)^Week([0-9]+)_")[, 2])
+  if (is.na(n.sheetWeek)) {
+    stop(paste0(
+      "Cannot read a week number from Monitoring.Week ('",
+      df.participantInfo$Monitoring.Week, "') in '", basename(f),
+      "'. Expected text like 'Week 3 - Nov 18'."
+    ))
+  }
+  if (!is.na(n.fileWeek) && n.sheetWeek != n.fileWeek) {
+    stop(paste0(
+      "Week mismatch in '", basename(f), "': the file name says Week ", n.fileWeek,
+      " but Monitoring.Week says '", df.participantInfo$Monitoring.Week, "'."
+    ))
+  }
+
+  # Warn (but keep going) if the inspection date is blank or unreadable
+  if (is.blank(df.participantInfo$Inspection.Date)) {
+    warning(
+      "Blank or unreadable Inspection.Date in '", basename(f), "'.",
+      call. = FALSE
+    )
+    v.missingDate <- c(v.missingDate, basename(f))
   }
 
   # 2. Colony Info -------------------------------------------------------------------
@@ -163,6 +249,16 @@ for (f in v.files) {
     mutate(across(where(is.character), tolower)) %>%
 
     mutate(Season = "26/27") %>%
+    
+    # If a colony is dead, we should NOT record its brood area as Zero. 
+    # Brood area should be NA in this case.
+    mutate(
+      BroodArea = case_when(
+        Status == "dead" ~ NA, 
+        .default = BroodArea
+      )
+    ) %>% 
+    
     select(
       Season,
       Collaborator = Collaborator.Name,
@@ -189,7 +285,13 @@ for (f in v.files) {
 
     # Round BroodArea to a maximum of 2 decimals
     # Convert these to text before saving as CSV to ensure consistent export.
-    mutate(BroodArea = format(round(BroodArea, 2), nsmall = 2))
+      mutate(
+        BroodArea = if_else(
+          is.na(BroodArea),
+          NA,
+          sprintf("%.2f", BroodArea)
+        )
+      )
 
   # Update data with new data
   data <- bind_rows(data, df.thisData)
@@ -197,7 +299,58 @@ for (f in v.files) {
   cat("Done\n")
 }
 
-write_excel_csv(data, "data/BroodMonitoringData-2627.csv")
+# Repeat the blank-date warning as a single summary, since per-file warnings can
+# scroll past in a long run.
+if (length(v.missingDate) > 0) {
+  warning(
+    "Blank or unreadable Inspection.Date in ", length(v.missingDate), " file(s): ",
+    paste(v.missingDate, collapse = ", "),
+    call. = FALSE
+  )
+}
+```
+
+## Output data
+
+Store everything as text so the master file is imported and then exported exactly as written (e.g. BroodArea keeps its two decimals, dates stay ISO formatted).
+
+```{r}
+data.new <- data %>% mutate(across(everything(), as.character))
+
+if (file.exists(master.file)) {
+  # Back up the master file before overwriting it.
+  dir.create(backup.dir, showWarnings = FALSE, recursive = TRUE)
+  file.copy(
+    master.file,
+    file.path(
+      backup.dir,
+      paste0(format(Sys.time(), "%Y%m%d-%H%M%S"), "_", basename(master.file))
+    )
+  )
+}
+
+if (!is.null(current.week) && file.exists(master.file)) {
+  data.old <- read_csv(master.file, col_types = cols(.default = col_character()))
+
+  # Remove any existing rows for the current week (so re-running a week replaces
+  # its rows instead of duplicating them), and keep all other weeks untouched.
+  # The week number is read from text like "week 3 - nov 18".
+  n.oldWeek <- as.numeric(
+    str_match(tolower(data.old$Monitoring.Week), "week\\s*([0-9]+)")[, 2]
+  )
+  data.old <- data.old[is.na(n.oldWeek) | n.oldWeek != current.week, ]
+
+  data <- bind_rows(data.old, data.new)
+  cat(
+    "Imported", nrow(data.new), "rows for Week", current.week,
+    "| master file now has", nrow(data), "rows\n"
+  )
+} else {
+  data <- data.new
+  cat("Imported", nrow(data.new), "rows | master file now has", nrow(data), "rows\n")
+}
+
+write_excel_csv(data, master.file)
 ```
 
 Convert the data to a wide format for GIS mapping:
